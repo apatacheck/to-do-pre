@@ -33,7 +33,7 @@ function createItem(item) {
 
 	deleteButton.addEventListener("click", () => {
 		clone.remove();
-		const items = getTasksFromDOM();
+		items = getTasksFromDOM();
 		saveTasks(items);
 	});
 
@@ -41,7 +41,7 @@ function createItem(item) {
 		const itemName = textElement.textContent;
 		const newItem = createItem(itemName);
 		listElement.prepend(newItem);
-		const items = getTasksFromDOM();
+		items = getTasksFromDOM();
 		saveTasks(items);
 	});
 
@@ -52,7 +52,7 @@ function createItem(item) {
 
 	textElement.addEventListener("blur", () => {
 		textElement.setAttribute("contenteditable", "false");
-		const items = getTasksFromDOM();
+		items = getTasksFromDOM();
 		saveTasks(items);
 	});
 
@@ -77,19 +77,14 @@ function saveTasks(tasks) {
 formElement.addEventListener("submit", (event) => {
 	event.preventDefault();
 
-	const taskText = inputElement.value;
-	const newItem = createItem(taskText);
-	listElement.prepend(newItem);
-
+	listElement.prepend(createItem(inputElement.value));
 	items = getTasksFromDOM();
 	saveTasks(items);
-
 	inputElement.value = "";
 });
 
 items = loadTasks();
 
 items.forEach((item) => {
-	const taskElement = createItem(item);
-	listElement.append(taskElement);
+	listElement.append(createItem(item));
 });
