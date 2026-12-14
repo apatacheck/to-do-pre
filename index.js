@@ -1,4 +1,4 @@
-let items = [
+const initialItems = [
 	"Сделать проектную работу",
 	"Полить цветы",
 	"Пройти туториал по Реакту",
@@ -7,60 +7,70 @@ let items = [
 	"Помыть посуду",
 ];
 
+const STORAGE_KEY = "tasks";
+
 const listElement = document.querySelector(".to-do__list");
 const formElement = document.querySelector(".to-do__form");
 const inputElement = document.querySelector(".to-do__input");
+const templateElement = document.getElementById("to-do__item-template");
 
 function loadTasks() {
-	const savedTasks = localStorage.getItem("tasks");
+	const savedTasks = localStorage.getItem(STORAGE_KEY);
 
 	if (savedTasks) {
 		return JSON.parse(savedTasks);
 	}
 
-	return items;
+	return initialItems;
 }
 
 function createItem(item) {
-	const template = document.getElementById("to-do__item-template");
-	const clone = template.content.querySelector(".to-do__item").cloneNode(true);
+	const clone = templateElement.content.querySelector(".to-do__item").cloneNode(true);
 	const textElement = clone.querySelector(".to-do__item-text");
 	const deleteButton = clone.querySelector(".to-do__item-button_type_delete");
 	const duplicateButton = clone.querySelector(".to-do__item-button_type_duplicate");
 	const editButton = clone.querySelector(".to-do__item-button_type_edit");
 
+	let previousText = item;
 	textElement.textContent = item;
 
 	deleteButton.addEventListener("click", () => {
 		clone.remove();
-		items = getTasksFromDOM();
-		saveTasks(items);
+		saveTasks(getTasksFromDOM());
 	});
 
 	duplicateButton.addEventListener("click", () => {
 		const itemName = textElement.textContent;
 		const newItem = createItem(itemName);
 		listElement.prepend(newItem);
-		items = getTasksFromDOM();
-		saveTasks(items);
+		saveTasks(getTasksFromDOM());
 	});
 
 	editButton.addEventListener("click", () => {
+		previousText = textElement.textContent;
 		textElement.setAttribute("contenteditable", "true");
 		textElement.focus();
 	});
 
 	textElement.addEventListener("blur", () => {
 		textElement.setAttribute("contenteditable", "false");
-		items = getTasksFromDOM();
-		saveTasks(items);
+		const trimmedText = textElement.textContent.trim();
+
+		if (trimmedText === "") {
+			textElement.textContent = previousText;
+		} else {
+			textElement.textContent = trimmedText;
+			previousText = trimmedText;
+		}
+
+		saveTasks(getTasksFromDOM());
 	});
 
 	return clone;
 }
 
 function getTasksFromDOM() {
-	const itemsNamesElements = document.querySelectorAll(".to-do__item-text");
+	const itemsNamesElements = listElement.querySelectorAll(".to-do__item-text");
 	const tasks = [];
 
 	itemsNamesElements.forEach((element) => {
@@ -71,20 +81,25 @@ function getTasksFromDOM() {
 }
 
 function saveTasks(tasks) {
-	localStorage.setItem("tasks", JSON.stringify(tasks));
+	localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
 }
 
 formElement.addEventListener("submit", (event) => {
 	event.preventDefault();
 
-	listElement.prepend(createItem(inputElement.value));
-	items = getTasksFromDOM();
-	saveTasks(items);
+	const taskText = inputElement.value.trim();
+
+	if (taskText === "") {
+		return;
+	}
+
+	listElement.prepend(createItem(taskText));
+	saveTasks(getTasksFromDOM());
 	inputElement.value = "";
 });
 
-items = loadTasks();
+const initialTasks = loadTasks();
 
-items.forEach((item) => {
+initialTasks.forEach((item) => {
 	listElement.append(createItem(item));
 });
