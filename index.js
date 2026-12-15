@@ -13,6 +13,7 @@ const listElement = document.querySelector(".to-do__list");
 const formElement = document.querySelector(".to-do__form");
 const inputElement = document.querySelector(".to-do__input");
 const templateElement = document.getElementById("to-do__item-template");
+const itemTemplate = templateElement.content.querySelector(".to-do__item");
 
 function loadTasks() {
 	const savedTasks = localStorage.getItem(STORAGE_KEY);
@@ -25,7 +26,7 @@ function loadTasks() {
 }
 
 function createItem(item) {
-	const clone = templateElement.content.querySelector(".to-do__item").cloneNode(true);
+	const clone = itemTemplate.cloneNode(true);
 	const textElement = clone.querySelector(".to-do__item-text");
 	const deleteButton = clone.querySelector(".to-do__item-button_type_delete");
 	const duplicateButton = clone.querySelector(".to-do__item-button_type_duplicate");
